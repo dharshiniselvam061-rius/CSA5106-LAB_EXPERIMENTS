@@ -1,0 +1,58 @@
+
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+int main()
+{
+    char cipher[500];
+    int a, b, i, c, p;
+    int inverse, count;
+
+    printf("Enter ciphertext: ");
+    fgets(cipher, sizeof(cipher), stdin);
+
+    // Assume B maps to E and U maps to T
+    // B = 1, U = 20, E = 4, T = 19
+
+    for (a = 1; a < 26; a++)
+    {
+        if (a % 2 == 0 || a % 13 == 0)
+            continue;
+
+        for (b = 0; b < 26; b++)
+        {
+            if ((a * 4 + b) % 26 == 1 &&
+                (a * 19 + b) % 26 == 20)
+            {
+                // Find multiplicative inverse
+                for (inverse = 1; inverse < 26; inverse++)
+                {
+                    if ((a * inverse) % 26 == 1)
+                        break;
+                }
+
+                printf("\nPossible key: a = %d, b = %d\n",
+                       a, b);
+
+                printf("Decrypted text: ");
+
+                for (i = 0; cipher[i] != '\0'; i++)
+                {
+                    if (isalpha(cipher[i]))
+                    {
+                        c = toupper(cipher[i]) - 'A';
+                        p = (inverse * (c - b + 26)) % 26;
+                        printf("%c", p + 'A');
+                    }
+                    else
+                        printf("%c", cipher[i]);
+                }
+
+                printf("\n");
+            }
+        }
+    }
+
+    return 0;
+}
