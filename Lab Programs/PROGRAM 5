@@ -1,0 +1,44 @@
+
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+int main()
+{
+    char text[100];
+    int a, b, i, p, c;
+
+    printf("Enter plaintext: ");
+    fgets(text, sizeof(text), stdin);
+
+    printf("Enter key a: ");
+    scanf("%d", &a);
+
+    printf("Enter key b: ");
+    scanf("%d", &b);
+
+    // Check whether a is valid
+    if (a % 2 == 0 || a % 13 == 0)
+    {
+        printf("Invalid value of a!");
+        return 0;
+    }
+
+    printf("Encrypted text: ");
+
+    for (i = 0; text[i] != '\0'; i++)
+    {
+        if (isalpha(text[i]))
+        {
+            p = toupper(text[i]) - 'A';
+            c = (a * p + b) % 26;
+            printf("%c", c + 'A');
+        }
+        else
+        {
+            printf("%c", text[i]);
+        }
+    }
+
+    return 0;
+}
