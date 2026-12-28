@@ -1,0 +1,109 @@
+
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+int main() {
+    char key[100], text[100], matrix[5][5];
+    char used[26] = {0};
+    int i, j, k = 0;
+
+    printf("Enter keyword: ");
+    scanf("%s", key);
+
+    printf("Enter plaintext: ");
+    scanf("%s", text);
+
+    // Create 5x5 matrix
+    for(i = 0; key[i]; i++) {
+        char c = toupper(key[i]);
+        if(c == 'J') c = 'I';
+
+        if(isalpha(c) && !used[c-'A']) {
+            matrix[k/5][k%5] = c;
+            used[c-'A'] = 1;
+            k++;
+        }
+    }
+
+    for(i = 0; i < 26; i++) {
+        char c = 'A' + i;
+        if(c == 'J') continue;
+
+        if(!used[i]) {
+            matrix[k/5][k%5] = c;
+            used[i] = 1;
+            k++;
+        }
+    }
+
+    printf("\nPlayfair Matrix:\n");
+    for(i = 0; i < 5; i++) {
+        for(j = 0; j < 5; j++)
+            printf("%c ", matrix[i][j]);
+        printf("\n");
+    }
+
+    // Prepare plaintext pairs
+    char p[200], cipher[200];
+    k = 0;
+
+    for(i = 0; text[i]; i++) {
+        char c = toupper(text[i]);
+        if(c == 'J') c = 'I';
+
+        if(!isalpha(c)) continue;
+
+        p[k++] = c;
+    }
+    p[k] = '\0';
+
+    char temp[200];
+    int n = 0;
+
+    for(i = 0; i < k;) {
+        temp[n++] = p[i++];
+        if(i == k || p[i] == temp[n-1])
+            temp[n++] = 'X';
+        else
+            temp[n++] = p[i++];
+    }
+
+    if(n % 2 != 0)
+        temp[n++] = 'X';
+
+    temp[n] = '\0';
+
+    // Encryption
+    for(i = 0; i < n; i += 2) {
+        int r1, c1, r2, c2;
+
+        for(j = 0; j < 25; j++) {
+            if(matrix[j/5][j%5] == temp[i]) {
+                r1 = j/5; c1 = j%5;
+            }
+            if(matrix[j/5][j%5] == temp[i+1]) {
+                r2 = j/5; c2 = j%5;
+            }
+        }
+
+        if(r1 == r2) {
+            cipher[i] = matrix[r1][(c1+1)%5];
+            cipher[i+1] = matrix[r2][(c2+1)%5];
+        }
+        else if(c1 == c2) {
+            cipher[i] = matrix[(r1+1)%5][c1];
+            cipher[i+1] = matrix[(r2+1)%5][c2];
+        }
+        else {
+            cipher[i] = matrix[r1][c2];
+            cipher[i+1] = matrix[r2][c1];
+        }
+    }
+
+    cipher[n] = '\0';
+
+    printf("\nEncrypted text: %s\n", cipher);
+
+    return 0;
+}
