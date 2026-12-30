@@ -1,0 +1,58 @@
+
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+struct Mapping {
+    const char *symbol;
+    char letter;
+};
+
+int main() {
+    char text[4096];
+
+    struct Mapping key[] = {
+        {"5", 'a'}, {"3", 'g'}, {"‡", 'o'},
+        {"†", 'd'}, {"0", 'l'}, {")", 's'},
+        {"6", 'i'}, {"*", 'n'}, {";", 't'},
+        {"4", 'h'}, {"8", 'e'}, {"2", 'b'},
+        {".", 'p'}, {"¶", 'v'}, {"]", 'w'},
+        {":", 'y'}, {"(", 'r'}, {"9", 'm'},
+        {"?", 'u'}, {"—", 'c'}, {"1", 'f'}
+    };
+
+    int n = sizeof(key) / sizeof(key[0]);
+
+    printf("Enter the ciphertext:\n");
+    fgets(text, sizeof(text), stdin);
+
+    printf("\nDecrypted message:\n");
+
+    for (int i = 0; text[i] != '\0'; ) {
+        int found = 0;
+
+        if (isspace((unsigned char)text[i])) {
+            i++;
+            continue;
+        }
+
+        for (int j = 0; j < n; j++) {
+            int len = strlen(key[j].symbol);
+
+            if (strncmp(&text[i], key[j].symbol, len) == 0) {
+                printf("%c", key[j].letter);
+                i += len;
+                found = 1;
+                break;
+            }
+        }
+
+        if (!found) {
+            putchar(text[i]);
+            i++;
+        }
+    }
+
+    printf("\n");
+    return 0;
+}
